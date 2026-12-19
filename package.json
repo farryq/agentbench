@@ -1,0 +1,24 @@
+{
+  "name": "@farryq/agentbench",
+  "version": "0.1.0",
+  "description": "Zero-dependency local AI Agent & LLM benchmark leaderboard aggregator — compares multiple JSONL eval runs by pass rate, JSON validity, P50/P95 latency, cost-per-pass & composite score (terminal/Markdown/HTML).",
+  "type": "module",
+  "license": "MIT",
+  "author": "farryq",
+  "repository": { "type": "git", "url": "git+https://github.com/farryq/agentbench.git" },
+  "homepage": "https://github.com/farryq/agentbench#readme",
+  "bugs": { "url": "https://github.com/farryq/agentbench/issues" },
+  "keywords": ["benchmarks", "evals", "leaderboard", "ai-agents", "llm", "latency", "finops", "cli"],
+  "bin": { "agentbench": "dist/cli.js" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": { "node": ">=18.0.0" },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "devDependencies": { "@types/node": "^22.10.2", "tsup": "^8.3.5", "typescript": "^5.7.2", "vitest": "^3.0.4" }
+}
