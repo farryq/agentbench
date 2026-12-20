@@ -13,6 +13,16 @@ npx @farryq/agentbench gpt-4.1.jsonl claude-sonnet-4.jsonl gemini-2.5-flash.json
 npx @farryq/agentbench --demo
 ```
 
+## GitHub Actions
+
+```yaml
+- uses: farryq/agentbench@v0.4.0
+  with:
+    runs: "gpt-4.1.jsonl claude-sonnet-4.jsonl"
+    weights: "0.65,0.2,0.15"
+    markdown-summary: "true"
+```
+
 ## License
 
 MIT © farryq

@@ -1,0 +1,30 @@
+name: "agentbench Leaderboard Aggregator"
+description: "Aggregate multiple LLM/Agent JSONL eval runs into a ranked composite leaderboard in CI."
+author: "farryq"
+branding:
+  icon: "award"
+  color: "purple"
+inputs:
+  runs:
+    description: "Space-separated list of JSONL eval run files"
+    required: true
+  weights:
+    description: "Composite weights (quality,speed,cost)"
+    required: false
+    default: "0.65,0.2,0.15"
+  markdown-summary:
+    description: "Append Markdown leaderboard to GITHUB_STEP_SUMMARY"
+    required: false
+    default: "true"
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+    - shell: bash
+      run: |
+        if [ "${{ inputs.markdown-summary }}" = "true" ]; then
+          npx -y @farryq/agentbench@0.4.0 ${{ inputs.runs }} --weights "${{ inputs.weights }}" --markdown >> "$GITHUB_STEP_SUMMARY"
+        fi
+        npx -y @farryq/agentbench@0.4.0 ${{ inputs.runs }} --weights "${{ inputs.weights }}"

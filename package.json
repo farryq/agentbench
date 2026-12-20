@@ -1,6 +1,6 @@
 {
   "name": "@farryq/agentbench",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Zero-dependency local AI Agent & LLM benchmark leaderboard aggregator — compares multiple JSONL eval runs by pass rate, JSON validity, P50/P95 latency, cost-per-pass & composite score (terminal/Markdown/HTML).",
   "type": "module",
   "license": "MIT",
