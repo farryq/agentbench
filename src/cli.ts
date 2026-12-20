@@ -5,6 +5,7 @@ import {
   buildLeaderboard,
   loadBenchFile,
   modelNameFromPath,
+  renderLeaderboardCsv,
   renderLeaderboardHtml,
   renderLeaderboardMarkdown,
   renderLeaderboardTerminal,
@@ -19,11 +20,11 @@ function argVal(args: string[], flag: string): string | undefined {
 function main(): void {
   const args = process.argv.slice(2);
   if (args.length === 0 || args.includes("-h") || args.includes("--help")) {
-    console.log(`agentbench v0.2.0 — Local AI Agent & LLM benchmark leaderboard aggregator
+    console.log(`agentbench v0.3.0 — Local AI Agent & LLM benchmark leaderboard aggregator
 
 Usage:
-  agentbench <run1.jsonl> <run2.jsonl> [run3.jsonl...] [--weights 0.65,0.2,0.15] [--html <report.html>] [--markdown] [--json]
-  agentbench --demo [--weights 0.65,0.2,0.15] [--html <report.html>] [--markdown] [--json]`);
+  agentbench <run1.jsonl> <run2.jsonl> [run3.jsonl...] [--weights 0.65,0.2,0.15] [--html <report.html>] [--out <file>] [--csv] [--markdown] [--json]
+  agentbench --demo [--weights 0.65,0.2,0.15] [--html <report.html>] [--out <file>] [--csv] [--markdown] [--json]`);
     return;
   }
 
@@ -36,7 +37,7 @@ Usage:
     }
   }
 
-  const flagsWithValues = new Set(["--weights", "--html"]);
+  const flagsWithValues = new Set(["--weights", "--html", "--out"]);
   const runs = args.includes("--demo")
     ? buildDemoRuns()
     : args
@@ -51,17 +52,28 @@ Usage:
 
   const board = buildLeaderboard(runs, weights);
   const htmlPath = argVal(args, "--html");
+  const outPath = argVal(args, "--out");
   if (htmlPath) {
     const dest = path.resolve(htmlPath);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, renderLeaderboardHtml(board), "utf8");
     console.log(`Wrote HTML leaderboard to ${htmlPath}`);
-  } else if (args.includes("--json")) {
-    console.log(JSON.stringify(board, null, 2));
-  } else if (args.includes("--markdown")) {
-    console.log(renderLeaderboardMarkdown(board));
   } else {
-    console.log(renderLeaderboardTerminal(board));
+    const rendered = args.includes("--json")
+      ? JSON.stringify(board, null, 2)
+      : args.includes("--csv")
+        ? renderLeaderboardCsv(board)
+        : args.includes("--markdown")
+          ? renderLeaderboardMarkdown(board)
+          : renderLeaderboardTerminal(board);
+    if (outPath) {
+      const dest = path.resolve(outPath);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, rendered + "\n", "utf8");
+      console.log(`Wrote leaderboard to ${outPath}`);
+    } else {
+      console.log(rendered);
+    }
   }
 }
 

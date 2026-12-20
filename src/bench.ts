@@ -179,3 +179,28 @@ export function renderLeaderboardHtml(entries: LeaderboardEntry[], title = "agen
   </table></div>
 </div></body></html>`;
 }
+
+function csvCell(val: string | number): string {
+  const s = String(val);
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+export function renderLeaderboardCsv(entries: LeaderboardEntry[]): string {
+  const header = "rank,model,composite_score,pass_rate_pct,json_valid_pct,p50_latency_ms,p95_latency_ms,total_cost_usd,cost_per_pass_usd";
+  const rows = entries.map((e) =>
+    [
+      e.rank,
+      e.model,
+      e.compositeScore,
+      e.passRatePct,
+      e.jsonValidPct,
+      e.p50LatencyMs,
+      e.p95LatencyMs,
+      e.totalCostUsd.toFixed(4),
+      e.costPerPassUsd.toFixed(5),
+    ]
+      .map(csvCell)
+      .join(",")
+  );
+  return [header, ...rows].join("\n");
+}
